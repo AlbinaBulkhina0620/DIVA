@@ -27,3 +27,16 @@ print double(5)  // 10
 // Return in short form
 var square := func(x) => x * x
 print square(5)  // 25
+
+// A function's loop exit must not exit its caller's loop.
+var stop := func() is
+    loop
+        exit
+    end
+end
+var calls := 0
+while calls < 2 loop
+    stop()
+    calls := calls + 1
+end
+print calls  // 2

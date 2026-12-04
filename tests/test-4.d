@@ -42,3 +42,7 @@ print d  // -10
 
 d := -(-5)
 print d  // 5
+
+// Negative integer division rounds toward negative infinity.
+print -7 / 3  // -3
+print 7 / -3  // -3

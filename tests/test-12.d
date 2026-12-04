@@ -31,3 +31,8 @@ print t7  // {a := 1, b := 2, c := 3, d := 4}
 // Tuple with array elements
 var t8 := {arr := [1, 2, 3], x := 42}
 print t8.arr[2]  // 2
+
+// Positional access can be chained through nested tuples.
+var a := {{10, 20}, {30, {40, 50}}}
+print a.1.2  // 20
+print a.2.2.1  // 40
