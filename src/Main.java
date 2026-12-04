@@ -1,26 +1,29 @@
 import ast.Expr;
 import ast.Stmt;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import lexer.Lexer;
 import lexer.Token;
 import parser.Parser;
-import semantic.SemanticAnalyzer;
 import semantic.Optimizer;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.io.IOException;
+import semantic.SemanticAnalyzer;
 
 public class Main {
     public static void main(String[] args) throws IOException {
         boolean showAst = false;
+        boolean trace = false;
         String file = null;
         for (String arg : args) {
             if (arg.equals("--ast")) {
                 showAst = true;
+            } else if (arg.equals("--trace")) {
+                trace = true;
             } else if (file == null) {
                 file = arg;
             } else {
-                System.err.println("Usage: java -cp out Main [--ast] [file.d]");
+                System.err.println("Usage: java -cp out Main [--ast|--trace] [file.d]");
                 System.exit(2);
                 return;
             }
@@ -40,7 +43,15 @@ public class Main {
 
         Lexer lexer = new Lexer(source);
         List<Token> tokens = lexer.tokenize();
+        if (trace) {
+            System.out.println("=== Source ===");
+            System.out.print(source);
+            if (!source.endsWith("\n")) System.out.println();
+            System.out.println("=== Lexer: tokens ===");
+            tokens.forEach(System.out::println);
+        }
         if (!lexer.getErrors().isEmpty()) {
+            if (trace) System.out.println("=== Lexer: failed ===");
             lexer.getErrors().forEach(System.err::println);
             System.exit(1);
             return;
@@ -48,13 +59,22 @@ public class Main {
 
         Parser parser = new Parser(tokens);
         Stmt.Program program = parser.parse();
+        if (trace) {
+            System.out.println("=== Parser: AST ===");
+            new ASTPrinter().print(program);
+        }
         if (!parser.getErrors().isEmpty()) {
+            if (trace) System.out.println("=== Parser: failed ===");
             parser.getErrors().forEach(System.err::println);
             System.exit(1);
             return;
         }
 
         List<String> errors = new SemanticAnalyzer().analyze(program);
+        if (trace) {
+            if (errors.isEmpty()) System.out.println("=== Semantic analysis: passed ===");
+            else System.out.println("=== Semantic analysis: failed ===");
+        }
         if (!errors.isEmpty()) {
             errors.forEach(System.err::println);
             System.exit(1);
@@ -62,6 +82,11 @@ public class Main {
         }
 
         Stmt.Program optimized = new Optimizer().optimize(program);
+        if (trace) {
+            System.out.println("=== Optimizer: AST ===");
+            new ASTPrinter().print(optimized);
+            System.out.println("=== Interpreter: output ===");
+        }
         if (showAst) {
             ASTPrinter printer = new ASTPrinter();
             System.out.println("Original Abstract Syntax Tree");
@@ -89,6 +114,7 @@ public class Main {
         public void print(Stmt stmt) {
             if (stmt == null) { printIndent(); System.out.println("<null>"); return; }
             printIndent();
+
 
             // Handle the root Program node
             if (stmt instanceof Stmt.Program) {
@@ -162,6 +188,7 @@ public class Main {
             } else if (stmt instanceof Stmt.BlockStmt) {
                 System.out.println("(Block");
                 indentLevel++;
+
                 for (Stmt s : ((Stmt.BlockStmt) stmt).statements) print(s);
                 indentLevel--;
                 printIndent(); System.out.println(")");
@@ -236,6 +263,7 @@ public class Main {
             } else if (expr instanceof Expr.ArrayExpr e) {
                 System.out.println("(Array");
                 indentLevel++;
+
                 for (Expr element : e.elements) print(element);
                 indentLevel--;
                 printIndent(); System.out.println(")");

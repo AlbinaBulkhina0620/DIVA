@@ -47,3 +47,9 @@ var add := func(a, b) => a + b
 // Empty operations
 print [] + []  // []
 print {} + {}  // {}
+
+// Empty aggregate values and type checks.
+print {} is tuple  // true
+print [] is array  // true
+print (func() => none) is func  // true
+print {a := 1} + {b := 2}  // {a := 1, b := 2}

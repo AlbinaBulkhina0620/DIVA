@@ -59,6 +59,20 @@ To display the AST before and after optimization, use the `--ast` option:
 bash scripts/run.sh --ast tests/test-13.d
 ```
 
+To display the full execution pipeline for a `.d` program, use `--trace`:
+
+**Linux / macOS:**
+```bash
+bash scripts/run.sh --trace tests/test-13.d
+```
+
+**Windows (PowerShell):**
+```powershell
+.\scripts\run.ps1 tests/test-13.d -Trace
+```
+
+Trace mode prints the source, lexer tokens (type, lexeme/value, and source position), parser AST, semantic-analysis result, optimized AST, and then the interpreter output. It stops at the first failing stage and prints that stage's diagnostics. It is a diagnostic run, not an automated assertion-based test.
+
 ### Running Tests
 
 Run the automated test suites using:

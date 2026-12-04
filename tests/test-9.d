@@ -34,3 +34,10 @@ for i in 1..3 loop
         print i * j
     end
 end
+
+// Tuple values can be iterated positionally.
+var total := 0
+for value in {5, 6, 7} loop
+    total := total + value
+end
+print total  // 18
